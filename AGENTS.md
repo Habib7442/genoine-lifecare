@@ -241,6 +241,9 @@ Dataset: `production`, public read. Every field description in Studio should be 
 | `shortDescription` | text | |
 | `indications` | array of string | |
 | `usageNote` | text | |
+| `marketedBy` | string | optional; set when the pack names another company (e.g. SwisscheM Healthcare). Shown on the product page and used as the JSON-LD brand |
+| `directions`, `sideEffects`, `precautions` | array of string | optional; the section is hidden when empty |
+| `storage` | text | optional |
 | `isFeatured` | boolean | home page featured grid |
 | `isNewLaunch` | boolean | home page new launches strip |
 | `order` | number | manual sort order |
@@ -267,6 +270,8 @@ Fixed `_id: "aboutPage"`, opened from the Studio sidebar under Site settings. Ev
 ### Seed data
 
 `pnpm seed` (`scripts/seed.mjs`) creates base content with fixed `_id`s: Site settings (no contact details), therapeutic areas (with icons from `public/specialities/`), and categories. It never overwrites existing documents; `pnpm seed --force` resets them. `pnpm seed:clean` (`scripts/seed-clean.mjs`) deletes leftover sample product documents and unreferenced images. **It does not create products**: the sample products were deleted once the first real product (Biostone) was added. Real products are entered in Studio, using only facts printed on the pack.
+
+`pnpm import:swisschem` (`scripts/import-swisschem.mjs`, data in `scripts/data/swisschem-capsules.mjs`) imports the parent company's capsule range: a dry run by default, `--write` creates what's missing and never overwrites. It also adds the "Anti-infectives" area and "Sachets" category. Doubtful source strengths are left out, and any MRP on pack photos must be masked before upload. Source and open questions: `prompts/11-swisschem-capsules.md`.
 
 **Rules:**
 
@@ -333,7 +338,7 @@ The canonical list is `.env.example`. Keep this table and `.env.example` in sync
 | `NEXT_PUBLIC_SANITY_DATASET` | `production` | client + server |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | `2024-10-01` | client + server |
 | `SANITY_API_READ_TOKEN` | Server-side reads (drafts/preview later) | server only |
-| `SANITY_API_WRITE_TOKEN` | Editor token for `pnpm seed` only. Never import it in app code | server only (scripts) |
+| `SANITY_API_WRITE_TOKEN` | Editor token for `pnpm seed` and `pnpm import:swisschem` only. Never import it in app code | server only (scripts) |
 | `SANITY_REVALIDATE_SECRET` | Webhook signature secret for `/api/revalidate` | server only |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Fallback WhatsApp number | client + server |
 | `NEXT_PUBLIC_SITE_URL` | Absolute URLs for metadata, sitemap, OG | client + server |

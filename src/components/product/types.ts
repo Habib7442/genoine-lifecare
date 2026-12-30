@@ -23,7 +23,13 @@ export type ProductDetail = ProductCardData & {
   strength?: string;
   keyUse?: string;
   shortDescription?: string;
+  /** Company named on the pack when it isn't Genoine. */
+  marketedBy?: string;
   indications: string[];
+  directions: string[];
+  sideEffects: string[];
+  precautions: string[];
+  storage?: string;
   usageNote?: string;
   category?: { title: string; slug: string };
   therapeuticArea?: { id: string; title: string; slug: string };

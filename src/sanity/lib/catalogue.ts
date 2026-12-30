@@ -120,7 +120,12 @@ type DetailResult = CardResult & {
   strength?: string | null;
   keyUse?: string | null;
   shortDescription?: string | null;
+  marketedBy?: string | null;
   indications?: string[] | null;
+  directions?: string[] | null;
+  sideEffects?: string[] | null;
+  precautions?: string[] | null;
+  storage?: string | null;
   usageNote?: string | null;
   seo?: { title?: string | null; description?: string | null } | null;
   category?: { title: string; slug: string } | null;
@@ -156,7 +161,12 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     strength: result.strength ?? undefined,
     keyUse: result.keyUse ?? undefined,
     shortDescription: result.shortDescription ?? undefined,
+    marketedBy: result.marketedBy ?? undefined,
     indications: (result.indications ?? []).filter(Boolean),
+    directions: (result.directions ?? []).filter(Boolean),
+    sideEffects: (result.sideEffects ?? []).filter(Boolean),
+    precautions: (result.precautions ?? []).filter(Boolean),
+    storage: result.storage ?? undefined,
     usageNote: result.usageNote ?? undefined,
     category: result.category ?? undefined,
     therapeuticArea: result.therapeuticArea

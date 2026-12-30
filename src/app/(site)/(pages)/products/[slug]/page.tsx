@@ -38,6 +38,7 @@ function toSeoProduct(product: ProductDetail): SeoProduct {
     dosageForm: product.dosageForm,
     packSize: product.packSize,
     therapeuticArea: product.therapeuticArea?.title,
+    marketedBy: product.marketedBy,
     shortDescription: product.shortDescription,
     seo: product.seo,
     image: product.imageSource ?? null,
@@ -81,6 +82,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
     { label: "Strength", value: product.strength },
     { label: "Dosage form", value: product.dosageForm },
     { label: "Pack size", value: product.packSize },
+    { label: "Marketed by", value: product.marketedBy },
   ].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
 
   return (
@@ -169,14 +171,15 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
               <ShareProductButton className="hidden md:flex" {...shareProps} />
             </div>
 
-            {product.indications.length > 0 && (
+            <DetailList title="Indications" items={product.indications} />
+            <DetailList title="Directions for use" items={product.directions} />
+            <DetailList title="Side effects" items={product.sideEffects} />
+            <DetailList title="Precautions" items={product.precautions} />
+
+            {product.storage && (
               <section className="mt-8">
-                <h2 className="font-heading text-lg font-semibold text-foreground">Indications</h2>
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-foreground/85 marker:text-primary">
-                  {product.indications.map((indication) => (
-                    <li key={indication}>{indication}</li>
-                  ))}
-                </ul>
+                <h2 className="font-heading text-lg font-semibold text-foreground">Storage</h2>
+                <p className="mt-3 text-foreground/85">{product.storage}</p>
               </section>
             )}
 
@@ -203,6 +206,21 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
         )}
       </div>
     </>
+  );
+}
+
+/** Titled bullet list; renders nothing when empty. */
+function DetailList({ title, items }: { title: string; items: string[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="font-heading text-lg font-semibold text-foreground">{title}</h2>
+      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-foreground/85 marker:text-primary">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

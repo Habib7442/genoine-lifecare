@@ -75,6 +75,14 @@ export const product = defineType({
       description: "For example: 10x10 Alu-Alu",
     }),
     defineField({
+      name: "marketedBy",
+      title: "Marketed by",
+      type: "string",
+      group: "details",
+      description:
+        "Only for products that carry another company's name on the pack, e.g. “SwisscheM Healthcare”. Leave empty for Genoine's own products.",
+    }),
+    defineField({
       name: "category",
       title: "Category",
       type: "reference",
@@ -104,6 +112,38 @@ export const product = defineType({
       group: "details",
       description: "One indication per line. Plain facts only, no promotional claims.",
       of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "directions",
+      title: "Directions for use",
+      type: "array",
+      group: "details",
+      description: "Optional. One point per line, from the pack or leaflet.",
+      of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "sideEffects",
+      title: "Side effects",
+      type: "array",
+      group: "details",
+      description: "Optional. One side effect per line, from the pack or leaflet.",
+      of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "precautions",
+      title: "Precautions",
+      type: "array",
+      group: "details",
+      description: "Optional. One point per line, from the pack or leaflet.",
+      of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "storage",
+      title: "Storage",
+      type: "text",
+      rows: 2,
+      group: "details",
+      description: "Optional. For example: Store in a cool, dry place, away from sunlight.",
     }),
     defineField({
       name: "usageNote",

@@ -173,6 +173,8 @@ export type SeoProduct = {
   dosageForm?: string | null;
   packSize?: string | null;
   therapeuticArea?: string | null;
+  /** Company named on the pack when it isn't Genoine. */
+  marketedBy?: string | null;
   shortDescription?: string | null;
   seo?: { title?: string | null; description?: string | null } | null;
   /** First product image (Sanity image object). */
@@ -181,7 +183,13 @@ export type SeoProduct = {
 
 function productDescription(product: SeoProduct): string {
   const form = [product.dosageForm, product.packSize].filter(Boolean).join(", ");
-  const area = product.therapeuticArea ? ` ${product.therapeuticArea} range by Genoine Lifecare.` : " By Genoine Lifecare.";
+  // "by" would claim another company's product as Genoine's own.
+  const by = product.marketedBy ? "from" : "by";
+  const area = product.therapeuticArea
+    ? ` ${product.therapeuticArea} range ${by} Genoine Lifecare.`
+    : product.marketedBy
+      ? " From Genoine Lifecare."
+      : " By Genoine Lifecare.";
   return `${product.name} (${product.composition})${form ? ` — ${form}.` : "."}${area} Enquire for distribution.`;
 }
 
@@ -289,8 +297,9 @@ export function productJsonLd(product: SeoProduct): JsonLd {
     description: product.shortDescription || productDescription(product),
     url: absoluteUrl(`/products/${product.slug}`),
     image: absoluteUrl(productImageUrl(product)),
-    brand: { "@type": "Brand", name: siteConfig.name },
-    manufacturer: { "@id": `${absoluteUrl("/")}#organization` },
+    // Another company's product: name that brand, and don't claim Genoine makes it.
+    brand: { "@type": "Brand", name: product.marketedBy || siteConfig.name },
+    ...(product.marketedBy ? {} : { manufacturer: { "@id": `${absoluteUrl("/")}#organization` } }),
     ...(product.therapeuticArea ? { category: product.therapeuticArea } : {}),
     additionalProperty: properties.map((p) => ({ "@type": "PropertyValue", ...p })),
   };

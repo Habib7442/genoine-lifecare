@@ -51,7 +51,8 @@ async function Catalogue({ searchParams }: { searchParams: PageProps<"/products"
       <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-10">
         {/* Desktop sidebar */}
         <aside className="hidden lg:block">
-          <div className="sticky top-24">
+          {/* Scrolls on its own: the filter list can be taller than the screen. Padding keeps focus rings unclipped. */}
+          <div className="scrollbar-brand sticky top-24 -ml-1 max-h-[calc(100dvh-7rem)] overflow-y-auto py-1 pr-2 pl-1">
             <ProductFiltersPanel facets={facets} filters={filters} />
           </div>
         </aside>
