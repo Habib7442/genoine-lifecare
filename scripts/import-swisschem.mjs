@@ -1,5 +1,5 @@
 /**
- * Import the SwisscheM capsule range (scripts/data/swisschem-capsules.mjs) into Sanity.
+ * Import the SwisscheM ranges (scripts/data/swisschem-*.mjs) into Sanity.
  *
  *   pnpm import:swisschem           dry run: validate and list what would be created
  *   pnpm import:swisschem --write   create anything that doesn't exist yet
@@ -12,7 +12,8 @@ import path from "node:path";
 
 import { createClient } from "@sanity/client";
 
-import { MARKETED_BY, NEW_AREAS, NEW_CATEGORIES, PRODUCTS } from "./data/swisschem-capsules.mjs";
+import * as capsules from "./data/swisschem-capsules.mjs";
+import * as drySyrups from "./data/swisschem-dry-syrups.mjs";
 
 process.loadEnvFile(".env.local");
 
@@ -23,10 +24,17 @@ if (!projectId || !dataset || !token) {
   process.exit(1);
 }
 
+// Add new ranges at the end: a product's position sets its `order` in Studio.
+const RANGES = [capsules, drySyrups];
+const { MARKETED_BY } = capsules;
+const NEW_AREAS = RANGES.flatMap((range) => range.NEW_AREAS ?? []);
+const NEW_CATEGORIES = RANGES.flatMap((range) => range.NEW_CATEGORIES ?? []);
+const PRODUCTS = RANGES.flatMap((range) => range.PRODUCTS);
+
 const write = process.argv.includes("--write");
 const client = createClient({ projectId, dataset, token, apiVersion: "2024-10-01", useCdn: false, perspective: "raw" });
 
-const FORM_CATEGORY = { Capsule: "capsules", Softgel: "softgels", "Sachet/Powder": "sachets", Tablet: "tablets" };
+const FORM_CATEGORY = { Capsule: "capsules", Softgel: "softgels", "Sachet/Powder": "sachets", Tablet: "tablets", Syrup: "syrups", Suspension: "syrups" };
 const FIRST_ORDER = 10;
 
 const slug = (current) => ({ _type: "slug", current });
@@ -84,8 +92,8 @@ if (!write) {
 async function uploadPhoto(product) {
   const file = imagePath(product);
   const asset = await client.assets.upload("image", createReadStream(file), { filename: path.basename(file) });
-  const kind = { Softgel: "softgel capsules", Capsule: "capsules", Tablet: "tablets", "Sachet/Powder": "sachets" }[product.form];
-  const name = product.name.replace(/ Sachet$/, "");
+  const kind = { Softgel: "softgel capsules", Capsule: "capsules", Tablet: "tablets", "Sachet/Powder": "sachets", Syrup: "syrup", Suspension: "oral suspension" }[product.form];
+  const name = product.name.replace(/ (Sachet|Dry Syrup)$/, "");
   return [{ _key: "pack", _type: "image", asset: ref(asset._id), alt: `${name} ${kind} pack` }];
 }
 
