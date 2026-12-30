@@ -211,6 +211,15 @@ export function productMetadata(product: SeoProduct): Metadata {
   });
 }
 
+/** /products?page=<n> without filters: its own canonical, so products on later pages get crawled. */
+export function productsPageMetadata(page: number): Metadata {
+  return buildMetadata({
+    title: `All products – Page ${page}`,
+    description: `Page ${page} of the Genoine Lifecare product range: compositions, dosage forms and pack sizes. Enquire about distribution on WhatsApp.`,
+    path: `/products?page=${page}`,
+  });
+}
+
 /** /products?area=<slug>: canonical is /products (no query), so filtered views aren't duplicate pages. */
 export function therapeuticAreaMetadata(area: { title: string; slug: string; description?: string | null }): Metadata {
   return buildMetadata({

@@ -98,20 +98,27 @@ const PRODUCT_CARD_FIELDS = `
   "heroImage": heroImage{ asset, alt }
 `;
 
-/**
- * Product list for /products. Every filter is optional: pass null to skip it.
- * $q is a GROQ match pattern (e.g. "panto*"), always passed as a parameter.
- */
-export const PRODUCT_LIST_QUERY = defineQuery(`
-  *[_type == "product" && defined(slug.current)
+const PRODUCT_LIST_FILTER = `
+  _type == "product" && defined(slug.current)
     && (!defined($area) || therapeuticArea->slug.current == $area)
     && (!defined($category) || category->slug.current == $category)
     && (!defined($form) || dosageForm == $form)
     && (!defined($q) || name match $q || composition match $q)
-  ] | order(coalesce(order, 999) asc, name asc){
-    ${PRODUCT_CARD_FIELDS}
-  }
-`);
+`;
+
+/**
+ * One page of /products ($start inclusive, $end exclusive) plus the total for the filters.
+ * Every filter is optional: pass null to skip it.
+ * $q is a GROQ match pattern (e.g. "panto*"), always passed as a parameter.
+ * `_id` breaks ties so a product can't repeat or go missing between pages.
+ */
+export const PRODUCT_LIST_QUERY = defineQuery(`{
+  "total": count(*[${PRODUCT_LIST_FILTER}]),
+  "items": *[${PRODUCT_LIST_FILTER}]
+    | order(coalesce(order, 999) asc, name asc, _id asc)[$start...$end]{
+      ${PRODUCT_CARD_FIELDS}
+    }
+}`);
 
 /** Facet options with product counts for the filter sidebar/sheet. */
 export const PRODUCT_FACETS_QUERY = defineQuery(`{

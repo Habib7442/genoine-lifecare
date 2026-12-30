@@ -7,7 +7,7 @@ import type {
   ProductDetail,
   ProductFacets,
 } from "@/components/product/types";
-import { type ProductFilters, searchPattern } from "@/lib/product-filters";
+import { PAGE_SIZE, type ProductFilters, searchPattern } from "@/lib/product-filters";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { urlFor } from "@/sanity/lib/image";
 import {
@@ -59,19 +59,37 @@ function toCard(result: CardResult): ProductCardData {
 
 /* ---------------------------------- list ---------------------------------- */
 
-export async function getProducts(filters: ProductFilters): Promise<ProductCardData[]> {
-  const results = await sanityFetch<CardResult[]>({
+export type ProductPage = {
+  products: ProductCardData[];
+  /** Products matching the filters, across all pages. */
+  total: number;
+  page: number;
+  pageCount: number;
+};
+
+/** One page of products. A page past the end returns the last page. */
+export async function getProducts(filters: ProductFilters, page = 1): Promise<ProductPage> {
+  const result = await fetchPage(filters, page);
+  const pageCount = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
+  if (page > pageCount) return getProducts(filters, pageCount);
+  return { products: result.items.map(toCard), total: result.total, page, pageCount };
+}
+
+function fetchPage(filters: ProductFilters, page: number): Promise<{ total: number; items: CardResult[] }> {
+  const start = (page - 1) * PAGE_SIZE;
+  return sanityFetch({
     query: PRODUCT_LIST_QUERY,
     params: {
       area: filters.area ?? null,
       category: filters.category ?? null,
       form: filters.form ?? null,
       q: searchPattern(filters.q),
+      start,
+      end: start + PAGE_SIZE,
     },
     tags: CATALOGUE_TAGS,
-    fallback: [],
+    fallback: { total: 0, items: [] },
   });
-  return results.map(toCard);
 }
 
 type FacetsResult = {

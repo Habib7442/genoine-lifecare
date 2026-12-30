@@ -4,19 +4,29 @@ import { Suspense } from "react";
 
 import { ActiveFilters } from "@/components/product/active-filters";
 import { FiltersSheet } from "@/components/product/filters-sheet";
+import { Pagination } from "@/components/product/pagination";
 import { ProductFiltersPanel } from "@/components/product/product-filters";
 import { ProductGrid } from "@/components/product/product-grid";
 import { SearchBox } from "@/components/product/search-box";
 import { Skeleton } from "@/components/ui/skeleton";
-import { activeFilterCount, parseFilters, productsHref } from "@/lib/product-filters";
-import { pageMetadata, therapeuticAreaMetadata } from "@/lib/seo";
+import { activeFilterCount, PAGE_SIZE, parseFilters, parsePage, productsHref } from "@/lib/product-filters";
+import { pageMetadata, productsPageMetadata, therapeuticAreaMetadata } from "@/lib/seo";
 import { getAreaBySlug, getFacets, getProducts } from "@/sanity/lib/catalogue";
 
 /** ?area= shows "<Area> medicines"; canonical stays /products so filtered views aren't duplicates. */
 export async function generateMetadata({ searchParams }: PageProps<"/products">): Promise<Metadata> {
-  const { area } = parseFilters(await searchParams);
-  const match = area ? await getAreaBySlug(area) : null;
-  return match ? therapeuticAreaMetadata(match) : pageMetadata.products;
+  const params = await searchParams;
+  const filters = parseFilters(params);
+  const match = filters.area ? await getAreaBySlug(filters.area) : null;
+  if (match) return therapeuticAreaMetadata(match);
+
+  const requested = parsePage(params);
+  if (requested > 1 && activeFilterCount(filters, { includeSearch: true }) === 0) {
+    // The page actually shown: numbers past the end fall back to the last page.
+    const { page } = await getProducts(filters, requested);
+    if (page > 1) return productsPageMetadata(page);
+  }
+  return pageMetadata.products;
 }
 
 export default function ProductsPage({ searchParams }: PageProps<"/products">) {
@@ -31,8 +41,13 @@ export default function ProductsPage({ searchParams }: PageProps<"/products">) {
 
 /** Request-time part: reads the URL filters, then fetches (cached per filter combination). */
 async function Catalogue({ searchParams }: { searchParams: PageProps<"/products">["searchParams"] }) {
-  const filters = parseFilters(await searchParams);
-  const [products, facets] = await Promise.all([getProducts(filters), getFacets()]);
+  const params = await searchParams;
+  const filters = parseFilters(params);
+  const [{ products, total, page, pageCount }, facets] = await Promise.all([
+    getProducts(filters, parsePage(params)),
+    getFacets(),
+  ]);
+  const firstShown = (page - 1) * PAGE_SIZE + 1;
   const areaTitle = filters.area ? facets.areas.find((a) => a.value === filters.area)?.label : undefined;
   const facetCount = activeFilterCount(filters);
 
@@ -61,7 +76,7 @@ async function Catalogue({ searchParams }: { searchParams: PageProps<"/products"
           <div className="flex gap-3">
             <SearchBox filters={filters} className="flex-1" />
             <div className="lg:hidden">
-              <FiltersSheet activeCount={facetCount} resultCount={products.length}>
+              <FiltersSheet activeCount={facetCount} resultCount={total}>
                 <ProductFiltersPanel facets={facets} filters={filters} />
               </FiltersSheet>
             </div>
@@ -69,13 +84,18 @@ async function Catalogue({ searchParams }: { searchParams: PageProps<"/products"
 
           <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <p className="text-sm text-muted-foreground" aria-live="polite">
-              {products.length} {products.length === 1 ? "product" : "products"}
+              {pageCount > 1
+                ? `Showing ${firstShown}–${firstShown + products.length - 1} of ${total} products`
+                : `${total} ${total === 1 ? "product" : "products"}`}
             </p>
             <ActiveFilters filters={filters} facets={facets} />
           </div>
 
           {products.length > 0 ? (
-            <ProductGrid products={products} columns={3} className="mt-5" />
+            <>
+              <ProductGrid products={products} columns={3} className="mt-5" />
+              <Pagination filters={filters} page={page} pageCount={pageCount} className="mt-10" />
+            </>
           ) : (
             <EmptyState />
           )}
