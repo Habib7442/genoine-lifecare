@@ -7,7 +7,8 @@ import type {
   ProductDetail,
   ProductFacets,
 } from "@/components/product/types";
-import { PAGE_SIZE, type ProductFilters, searchPattern } from "@/lib/product-filters";
+import { formSlug, PAGE_SIZE, type ProductFilters, searchPattern } from "@/lib/product-filters";
+import { DOSAGE_FORMS } from "@/sanity/dosage-forms";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { urlFor } from "@/sanity/lib/image";
 import {
@@ -67,23 +68,30 @@ export type ProductPage = {
   pageCount: number;
 };
 
+type ProductListOptions = { filters?: ProductFilters; q?: string; page?: number };
+
 /** One page of products. A page past the end returns the last page. */
-export async function getProducts(filters: ProductFilters, page = 1): Promise<ProductPage> {
-  const result = await fetchPage(filters, page);
+export async function getProducts({ filters = {}, q, page = 1 }: ProductListOptions): Promise<ProductPage> {
+  const result = await fetchPage(filters, q, page);
   const pageCount = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
-  if (page > pageCount) return getProducts(filters, pageCount);
+  if (page > pageCount) return getProducts({ filters, q, page: pageCount });
   return { products: result.items.map(toCard), total: result.total, page, pageCount };
 }
 
-function fetchPage(filters: ProductFilters, page: number): Promise<{ total: number; items: CardResult[] }> {
+function fetchPage(
+  filters: ProductFilters,
+  q: string | undefined,
+  page: number,
+): Promise<{ total: number; items: CardResult[] }> {
   const start = (page - 1) * PAGE_SIZE;
   return sanityFetch({
     query: PRODUCT_LIST_QUERY,
     params: {
       area: filters.area ?? null,
       category: filters.category ?? null,
-      form: filters.form ?? null,
-      q: searchPattern(filters.q),
+      // The URL has a slug; Sanity stores the name ("Ointment/Cream").
+      form: DOSAGE_FORMS.find((form) => formSlug(form) === filters.form) ?? filters.form ?? null,
+      q: searchPattern(q),
       start,
       end: start + PAGE_SIZE,
     },
@@ -117,7 +125,7 @@ export async function getFacets(): Promise<ProductFacets> {
     categories: result.categories.map(toOption),
     forms: [...formCounts.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([form, count]) => ({ label: form, value: form, count })),
+      .map(([form, count]) => ({ label: form, value: formSlug(form), count })),
   };
 }
 

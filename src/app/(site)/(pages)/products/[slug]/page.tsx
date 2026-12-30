@@ -12,6 +12,7 @@ import { ShareProductButton } from "@/components/product/share-product-button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { productsHref } from "@/lib/product-filters";
 import { absoluteUrl, breadcrumbJsonLd, productJsonLd, productMetadata, type SeoProduct } from "@/lib/seo";
 import { getProductBySlug, getProductSlugs, getRelatedProducts } from "@/sanity/lib/catalogue";
 import { getSiteSettings } from "@/sanity/lib/site-settings";
@@ -127,14 +128,14 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
             <div className="flex flex-wrap gap-2">
               {product.therapeuticArea && (
                 <Badge asChild variant="secondary">
-                  <Link href={`/products?area=${encodeURIComponent(product.therapeuticArea.slug)}`}>
+                  <Link href={productsHref({ area: product.therapeuticArea.slug })}>
                     {product.therapeuticArea.title}
                   </Link>
                 </Badge>
               )}
               {product.category && (
                 <Badge asChild variant="outline">
-                  <Link href={`/products?category=${encodeURIComponent(product.category.slug)}`}>
+                  <Link href={productsHref({ category: product.category.slug })}>
                     {product.category.title}
                   </Link>
                 </Badge>

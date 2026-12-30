@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { activeFilterCount, areaTitle, type FilterKey, listTitle, type ProductFilters, productsHref } from "@/lib/product-filters";
 import { urlFor } from "@/sanity/lib/image";
 
 /* ==========================================================================
@@ -62,7 +63,8 @@ type BuildMetadataOptions = {
   /** Absolute URL or site path; defaults to the site OG image. */
   image?: string;
   imageAlt?: string;
-  noIndex?: boolean;
+  /** `true` hides the page and its links; "follow" hides the page but lets Google follow its links. */
+  noIndex?: boolean | "follow";
   type?: "website" | "article";
   keywords?: string[];
 };
@@ -104,7 +106,11 @@ export function buildMetadata({
       images: images.map((img) => img.url),
     },
     robots: noIndex
-      ? { index: false, follow: false, googleBot: { index: false, follow: false } }
+      ? {
+          index: false,
+          follow: noIndex === "follow",
+          googleBot: { index: false, follow: noIndex === "follow" },
+        }
       : { index: true, follow: true },
   };
 }
@@ -140,6 +146,12 @@ export const pageMetadata = {
     description:
       "Browse the Genoine Lifecare range of tablets, capsules, syrups and nutraceuticals by therapeutic area. Enquire about distribution on WhatsApp.",
     path: "/products",
+  }),
+  productSearch: buildMetadata({
+    title: "Search products",
+    description: "Search the Genoine Lifecare range by product name or composition.",
+    path: "/products/search",
+    noIndex: "follow",
   }),
   about: buildMetadata({
     title: "About us",
@@ -211,24 +223,34 @@ export function productMetadata(product: SeoProduct): Metadata {
   });
 }
 
-/** /products?page=<n> without filters: its own canonical, so products on later pages get crawled. */
-export function productsPageMetadata(page: number): Metadata {
-  return buildMetadata({
-    title: `All products – Page ${page}`,
-    description: `Page ${page} of the Genoine Lifecare product range: compositions, dosage forms and pack sizes. Enquire about distribution on WhatsApp.`,
-    path: `/products?page=${page}`,
-  });
-}
+type ProductListMetadataOptions = {
+  filters: ProductFilters;
+  page: number;
+  labels: Partial<Record<FilterKey, string>>;
+  /** No products (yet), or a page past the end: keep it out of Google. */
+  isEmpty: boolean;
+  /** Therapeutic area description from Sanity, when it has one. */
+  description?: string | null;
+};
 
-/** /products?area=<slug>: canonical is /products (no query), so filtered views aren't duplicate pages. */
-export function therapeuticAreaMetadata(area: { title: string; slug: string; description?: string | null }): Metadata {
+/**
+ * Filtered and later list pages. Indexed: one speciality or one category, and the pages of all
+ * products. Combined filters and dosage forms repeat those lists, so they are noindex.
+ */
+export function productListMetadata({ filters, page, labels, isEmpty, description }: ProductListMetadataOptions): Metadata {
+  const name = listTitle(labels);
+  const range = labels.area
+    ? areaTitle(labels.area).toLowerCase()
+    : (labels.category ?? labels.form ?? "product range").toLowerCase();
+  const text = `Browse Genoine Lifecare ${range}: compositions, dosage forms and pack sizes. Enquire about distribution on WhatsApp.`;
+  const isDuplicateList = Boolean(filters.form) || activeFilterCount(filters) > 1;
+
   return buildMetadata({
-    title: `${area.title} medicines`,
-    description:
-      area.description ||
-      `Browse Genoine Lifecare ${area.title.toLowerCase()} medicines: compositions, dosage forms and pack sizes. Enquire about distribution on WhatsApp.`,
-    path: "/products",
-    keywords: [`${area.title} medicines`],
+    title: page > 1 ? `${name} – Page ${page}` : name,
+    description: page > 1 ? `Page ${page}. ${text}` : description ? `${description} ${text}` : text,
+    path: productsHref(filters, page),
+    keywords: name === "All products" ? [] : [name],
+    noIndex: isDuplicateList || isEmpty ? "follow" : false,
   });
 }
 

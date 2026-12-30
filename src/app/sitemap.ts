@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
+import { productsHref } from "@/lib/product-filters";
 import { absoluteUrl } from "@/lib/seo";
+import { getFacets } from "@/sanity/lib/catalogue";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { PRODUCT_SITEMAP_QUERY } from "@/sanity/queries";
 
@@ -15,17 +17,26 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: "weekly"
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await sanityFetch<ProductEntry[]>({
-    query: PRODUCT_SITEMAP_QUERY,
-    tags: ["product"],
-    fallback: [],
-  });
+  const [products, facets] = await Promise.all([
+    sanityFetch<ProductEntry[]>({ query: PRODUCT_SITEMAP_QUERY, tags: ["product"], fallback: [] }),
+    getFacets(),
+  ]);
+  // Specialities and categories that have products (the other filter pages are noindex).
+  const lists = [
+    ...facets.areas.filter((o) => o.count > 0).map((o) => productsHref({ area: o.value })),
+    ...facets.categories.filter((o) => o.count > 0).map((o) => productsHref({ category: o.value })),
+  ];
 
   return [
     ...STATIC_ROUTES.map((route) => ({
       url: absoluteUrl(route.path),
       changeFrequency: route.changeFrequency,
       priority: route.priority,
+    })),
+    ...lists.map((path) => ({
+      url: absoluteUrl(path),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
     })),
     ...products.map((product) => ({
       url: absoluteUrl(`/products/${product.slug}`),

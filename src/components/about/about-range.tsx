@@ -8,6 +8,7 @@ import type { SpecialityArea } from "@/components/home/specialities/types";
 import { ProductCard } from "@/components/product/product-card";
 import type { ProductCardData } from "@/components/product/types";
 import { FadeIn } from "@/components/shared/fade-in";
+import { formSlug, productsHref } from "@/lib/product-filters";
 
 const GRID_ID = "about-specialities";
 
@@ -81,7 +82,7 @@ export function AboutRange({ areas, forms, products }: AboutRangeProps) {
                 {forms.map((form) => (
                   <li key={form}>
                     <Link
-                      href={`/products?form=${encodeURIComponent(form)}`}
+                      href={productsHref({ form: formSlug(form) })}
                       className="inline-flex rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors outline-none hover:border-primary/30 hover:bg-brand-tint hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {FORM_LABELS[form] ?? form}

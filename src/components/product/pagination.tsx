@@ -2,11 +2,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { type ProductFilters, pageItems, productsHref } from "@/lib/product-filters";
+import { pageItems } from "@/lib/product-filters";
 import { cn } from "@/lib/utils";
 
+import { LinkPending } from "./link-pending";
+
 type PaginationProps = {
-  filters: ProductFilters;
+  /** URL of page n, with the current filters or search. */
+  hrefFor: (page: number) => string;
   page: number;
   pageCount: number;
   className?: string;
@@ -16,14 +19,16 @@ const ITEM = "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounde
 const LINK =
   "bg-background text-foreground transition-colors outline-none hover:bg-secondary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
-/** Page links below the product grid. Filters are kept in every link. */
-export function Pagination({ filters, page, pageCount, className }: PaginationProps) {
+/** Page links below the product grid. */
+export function Pagination({ hrefFor, page, pageCount, className }: PaginationProps) {
   if (pageCount <= 1) return null;
 
   return (
     <nav aria-label="Product pages" className={cn("flex items-center justify-between gap-2 md:justify-center", className)}>
-      <StepLink href={page > 1 ? productsHref(filters, page - 1) : undefined} label="Previous page">
-        <ChevronLeft className="size-4" aria-hidden="true" />
+      <StepLink href={page > 1 ? hrefFor(page - 1) : undefined} label="Previous page">
+        <LinkPending>
+          <ChevronLeft className="size-4" aria-hidden="true" />
+        </LinkPending>
         <span className="hidden md:inline">Previous</span>
       </StepLink>
 
@@ -44,17 +49,19 @@ export function Pagination({ filters, page, pageCount, className }: PaginationPr
                 {item}
               </span>
             ) : (
-              <Link href={productsHref(filters, item)} aria-label={`Go to page ${item}`} className={cn(ITEM, LINK)}>
-                {item}
+              <Link href={hrefFor(item)} aria-label={`Go to page ${item}`} className={cn(ITEM, LINK)}>
+                <LinkPending>{item}</LinkPending>
               </Link>
             )}
           </li>
         ))}
       </ul>
 
-      <StepLink href={page < pageCount ? productsHref(filters, page + 1) : undefined} label="Next page">
+      <StepLink href={page < pageCount ? hrefFor(page + 1) : undefined} label="Next page">
         <span className="hidden md:inline">Next</span>
-        <ChevronRight className="size-4" aria-hidden="true" />
+        <LinkPending>
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </LinkPending>
       </StepLink>
     </nav>
   );

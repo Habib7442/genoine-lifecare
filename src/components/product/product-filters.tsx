@@ -3,6 +3,7 @@ import Link from "next/link";
 import { type FilterKey, type ProductFilters, activeFilterCount, productsHref, withFilter } from "@/lib/product-filters";
 import { cn } from "@/lib/utils";
 
+import { LinkPending } from "./link-pending";
 import type { FacetOption, ProductFacets } from "./types";
 
 type FacetGroupProps = {
@@ -12,7 +13,10 @@ type FacetGroupProps = {
   filters: ProductFilters;
 };
 
-/** One facet: links that set (or, when active, clear) a single filter value. */
+/**
+ * One facet: links that set (or, when active, clear) a single filter value.
+ * Links keep the default scroll-to-top: with scroll={false}, a shorter list left people at the footer.
+ */
 function FacetGroup({ title, filterKey, options: allOptions, filters }: FacetGroupProps) {
   const active = filters[filterKey];
   // Hide empty options (dead ends), but keep the active one so it can be cleared.
@@ -29,7 +33,6 @@ function FacetGroup({ title, filterKey, options: allOptions, filters }: FacetGro
             <li key={option.value}>
               <Link
                 href={withFilter(filters, filterKey, isActive ? undefined : option.value)}
-                scroll={false}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
                   "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition-colors outline-none",
@@ -39,7 +42,7 @@ function FacetGroup({ title, filterKey, options: allOptions, filters }: FacetGro
               >
                 <span>{option.label}</span>
                 <span className={cn("text-xs tabular-nums", isActive ? "text-primary" : "text-muted-foreground")}>
-                  {option.count}
+                  <LinkPending>{option.count}</LinkPending>
                 </span>
               </Link>
             </li>
@@ -53,12 +56,14 @@ function FacetGroup({ title, filterKey, options: allOptions, filters }: FacetGro
 type ProductFiltersPanelProps = {
   facets: ProductFacets;
   filters: ProductFilters;
+  /** On the search results page: offer "Clear" there too. */
+  isSearch?: boolean;
   className?: string;
 };
 
 /** All facets (used in the desktop sidebar and inside the mobile sheet). */
-export function ProductFiltersPanel({ facets, filters, className }: ProductFiltersPanelProps) {
-  const hasActive = activeFilterCount(filters, { includeSearch: true }) > 0;
+export function ProductFiltersPanel({ facets, filters, isSearch = false, className }: ProductFiltersPanelProps) {
+  const hasActive = isSearch || activeFilterCount(filters) > 0;
 
   return (
     <nav aria-label="Product filters" className={cn("flex flex-col gap-6", className)}>
@@ -67,11 +72,10 @@ export function ProductFiltersPanel({ facets, filters, className }: ProductFilte
       <FacetGroup title="Dosage form" filterKey="form" options={facets.forms} filters={filters} />
       {hasActive && (
         <Link
-          href={productsHref({})}
-          scroll={false}
+          href={productsHref()}
           className="self-start rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Clear all filters
+          {isSearch ? "Clear search" : "Clear all filters"}
         </Link>
       )}
     </nav>

@@ -166,7 +166,7 @@ export const RELATED_PRODUCTS_QUERY = defineQuery(`
   }
 `);
 
-/** A therapeutic area by slug (heading + metadata for /products?area=). */
+/** A therapeutic area by slug (description for the speciality page metadata). */
 export const AREA_BY_SLUG_QUERY = defineQuery(`
   *[_type == "therapeuticArea" && slug.current == $slug][0]{ title, "slug": slug.current, description }
 `);

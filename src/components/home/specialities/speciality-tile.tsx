@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { productsHref } from "@/lib/product-filters";
 import { cn } from "@/lib/utils";
 
 import type { SpecialityArea } from "./types";
@@ -30,7 +31,7 @@ export function SpecialityTile({ area, index, className }: SpecialityTileProps) 
 
   return (
     <Link
-      href={`/products?area=${encodeURIComponent(area.slug)}`}
+      href={productsHref({ area: area.slug })}
       aria-label={[area.title, area.description, count].filter(Boolean).join(": ")}
       style={{ backgroundColor: background }}
       className={cn(

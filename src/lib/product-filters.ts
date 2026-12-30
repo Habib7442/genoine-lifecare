@@ -1,48 +1,129 @@
 /**
- * /products filters live in the URL: ?area=<slug>&category=<slug>&form=<Tablet…>&q=<text>.
- * One value per facet keeps links short and shareable (AGENTS.md §7).
- * `&page=<n>` is separate from the filters, so changing a filter always returns to page 1.
+ * Product list URLs. Filters are path segments, always in this order (AGENTS.md §7):
+ *   /products/speciality/<slug>/category/<slug>/form/<slug>/page/<n>
+ * Search is separate and covers all products: /products/search?q=<text>&page=<n>.
  */
 
 export type ProductFilters = {
+  /** Therapeutic area slug. */
   area?: string;
+  /** Category slug. */
   category?: string;
+  /** Dosage form as a slug, e.g. "ointment-cream" (see formSlug). */
   form?: string;
-  q?: string;
 };
 
-export const FILTER_KEYS = ["area", "category", "form", "q"] as const;
+export const FILTER_KEYS = ["area", "category", "form"] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
-type RawSearchParams = Record<string, string | string[] | undefined>;
+export const PRODUCTS_PATH = "/products";
+export const SEARCH_PATH = "/products/search";
 
-const MAX_QUERY_LENGTH = 60;
+/** Path segment for each filter ("speciality" is the word visitors see). */
+const SEGMENTS: Record<FilterKey, string> = { area: "speciality", category: "category", form: "form" };
+const PAGE_SEGMENT = "page";
 
 /** Fills complete rows at both 2 and 3 columns. */
 export const PAGE_SIZE = 24;
 const MAX_PAGE = 1000;
+const MAX_QUERY_LENGTH = 60;
 
-function first(value: string | string[] | undefined): string | undefined {
-  const v = Array.isArray(value) ? value[0] : value;
-  const trimmed = v?.trim();
+type RawParam = string | string[] | undefined;
+
+function first(value: RawParam): string | undefined {
+  const trimmed = (Array.isArray(value) ? value[0] : value)?.trim();
   return trimmed ? trimmed : undefined;
 }
 
-/** Read filters from Next's `searchParams`, ignoring empty or unknown values. */
-export function parseFilters(params: RawSearchParams): ProductFilters {
-  return {
-    area: first(params.area),
-    category: first(params.category),
-    form: first(params.form),
-    q: first(params.q)?.slice(0, MAX_QUERY_LENGTH),
-  };
+/** Page number from text; anything that isn't a positive whole number is page 1. */
+export function parsePage(value: RawParam): number {
+  const text = first(value);
+  if (!text || !/^\d{1,6}$/.test(text)) return 1;
+  return Math.min(Math.max(Number(text), 1), MAX_PAGE);
 }
 
-/** Page number from the URL; anything that isn't a positive whole number is page 1. */
-export function parsePage(params: RawSearchParams): number {
-  const value = first(params.page);
-  if (!value || !/^\d{1,6}$/.test(value)) return 1;
-  return Math.min(Math.max(Number(value), 1), MAX_PAGE);
+export function parseSearchText(value: RawParam): string | undefined {
+  return first(value)?.slice(0, MAX_QUERY_LENGTH);
+}
+
+/** "Ointment/Cream" → "ointment-cream" */
+export function formSlug(form: string): string {
+  return form
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Clean URL for the given filters (fixed order; empty values and page 1 dropped). */
+export function productsHref(filters: ProductFilters = {}, page = 1): string {
+  const parts = FILTER_KEYS.flatMap((key) => {
+    const value = filters[key];
+    return value ? [SEGMENTS[key], encodeURIComponent(value)] : [];
+  });
+  if (page > 1) parts.push(PAGE_SEGMENT, String(page));
+  return [PRODUCTS_PATH, ...parts].join("/");
+}
+
+/** URL with one filter set (or removed when `value` is undefined); other filters are kept. */
+export function withFilter(filters: ProductFilters, key: FilterKey, value: string | undefined): string {
+  return productsHref({ ...filters, [key]: value });
+}
+
+export function searchHref(q: string | undefined, page = 1): string {
+  if (!q) return PRODUCTS_PATH;
+  const params = new URLSearchParams({ q });
+  if (page > 1) params.set("page", String(page));
+  return `${SEARCH_PATH}?${params}`;
+}
+
+export function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+/** Read the segments after /products. Returns null when they aren't valid filter pairs. */
+export function parseFilterPath(segments: string[]): { filters: ProductFilters; page: number } | null {
+  if (segments.length % 2 !== 0) return null;
+  const filters: ProductFilters = {};
+  let page: number | undefined;
+
+  for (let i = 0; i < segments.length; i += 2) {
+    const name = segments[i];
+    const value = decodeSegment(segments[i + 1]);
+    if (name === PAGE_SEGMENT) {
+      if (page !== undefined || !/^[1-9]\d{0,2}$/.test(value)) return null;
+      page = Number(value);
+      continue;
+    }
+    const key = FILTER_KEYS.find((k) => SEGMENTS[k] === name);
+    if (!key || !value || filters[key]) return null;
+    filters[key] = value;
+  }
+  return { filters, page: page ?? 1 };
+}
+
+/** Filters for the current pathname (client side); none on /products and the search page. */
+export function filtersFromPathname(pathname: string): ProductFilters {
+  const segments = pathname.split("/").filter(Boolean).slice(1);
+  return parseFilterPath(segments)?.filters ?? {};
+}
+
+export function activeFilterCount(filters: ProductFilters): number {
+  return FILTER_KEYS.filter((key) => filters[key]).length;
+}
+
+/** "Gastro" → "Gastro medicines"; names that already mean medicines ("Nutraceuticals") stay as they are. */
+export function areaTitle(label: string): string {
+  return /(ceuticals|infectives|biotics)$/i.test(label) ? label : `${label} medicines`;
+}
+
+/** Heading and title for a list, from the labels of its active filters. */
+export function listTitle(labels: Partial<Record<FilterKey, string>>): string {
+  const parts = [labels.area && areaTitle(labels.area), labels.category, labels.form].filter(Boolean);
+  return parts.length ? parts.join(" – ") : "All products";
 }
 
 export type PageItem = number | "gap";
@@ -60,27 +141,6 @@ export function pageItems(page: number, pageCount: number): PageItem[] {
     previous = n;
   }
   return items;
-}
-
-export function activeFilterCount(filters: ProductFilters, { includeSearch = false } = {}): number {
-  return FILTER_KEYS.filter((key) => (includeSearch || key !== "q") && filters[key]).length;
-}
-
-/** `/products?...` URL for the given filters (stable key order, empty values and page 1 dropped). */
-export function productsHref(filters: ProductFilters, page = 1): string {
-  const params = new URLSearchParams();
-  for (const key of FILTER_KEYS) {
-    const value = filters[key];
-    if (value) params.set(key, value);
-  }
-  if (page > 1) params.set("page", String(page));
-  const qs = params.toString();
-  return qs ? `/products?${qs}` : "/products";
-}
-
-/** URL with one filter set (or removed when `value` is undefined); other filters are kept. */
-export function withFilter(filters: ProductFilters, key: FilterKey, value: string | undefined): string {
-  return productsHref({ ...filters, [key]: value });
 }
 
 /**

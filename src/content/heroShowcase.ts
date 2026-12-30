@@ -1,6 +1,6 @@
 /**
  * Home hero showcase: static design bottles (assets in /public/hero), not Sanity products.
- * Each bottle represents a speciality; "View products" links to /products?area=<areaSlug>,
+ * Each bottle represents a speciality; "View products" links to /products/speciality/<areaSlug>,
  * and the product count for that area comes from Sanity at render time.
  */
 export type HeroShowcaseEntry = {

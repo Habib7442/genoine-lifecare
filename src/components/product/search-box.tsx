@@ -1,37 +1,48 @@
 "use client";
 
-import { Search, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { LoaderCircle, Search, X } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { type ProductFilters, withFilter } from "@/lib/product-filters";
+import { parseSearchText, SEARCH_PATH, searchHref } from "@/lib/product-filters";
 import { cn } from "@/lib/utils";
 
 type SearchBoxProps = {
-  filters: ProductFilters;
+  /** Search text currently in the URL. */
+  q?: string;
+  /** Already on the results page: update it in place instead of adding a history entry per word. */
+  isSearchPage?: boolean;
   className?: string;
 };
 
 const DEBOUNCE_MS = 350;
 
-/** Searches name + composition. Updates `?q=` (keeping other filters) after a short pause in typing. */
-export function SearchBox({ filters, className }: SearchBoxProps) {
+/** The search box, filled from the URL. Needs a Suspense boundary (reads the query string). */
+export function SearchBoxFromUrl({ className }: { className?: string }) {
+  const isSearchPage = usePathname() === SEARCH_PATH;
+  const params = useSearchParams();
+  const q = isSearchPage ? parseSearchText(params.get("q") ?? undefined) : undefined;
+  return <SearchBox q={q} isSearchPage={isSearchPage} className={className} />;
+}
+
+/** Searches all products by name + composition, after a short pause in typing. */
+export function SearchBox({ q: urlQ, isSearchPage = false, className }: SearchBoxProps) {
   const router = useRouter();
-  const [value, setValue] = useState(filters.q ?? "");
+  const [value, setValue] = useState(urlQ ?? "");
   const [isPending, startTransition] = useTransition();
   const timer = useRef<number | undefined>(undefined);
 
   // The query this box last sent to the URL. When results for it arrive, the user may
   // already have typed more, so that URL change must not overwrite the box.
-  const [sentQ, setSentQ] = useState(filters.q);
+  const [sentQ, setSentQ] = useState(urlQ);
 
   // Keep the box in sync only when the URL changes from elsewhere (chips, "Clear all", back button).
-  const [lastQ, setLastQ] = useState(filters.q);
-  if (filters.q !== lastQ) {
-    setLastQ(filters.q);
-    if (filters.q !== sentQ) {
-      setSentQ(filters.q);
-      setValue(filters.q ?? "");
+  const [lastQ, setLastQ] = useState(urlQ);
+  if (urlQ !== lastQ) {
+    setLastQ(urlQ);
+    if (urlQ !== sentQ) {
+      setSentQ(urlQ);
+      setValue(urlQ ?? "");
     }
   }
 
@@ -39,9 +50,12 @@ export function SearchBox({ filters, className }: SearchBoxProps) {
 
   function navigate(next: string) {
     const q = next.trim() || undefined;
-    if (q === filters.q) return; // nothing changed (e.g. only a trailing space)
+    if (q === urlQ) return; // nothing changed (e.g. only a trailing space)
     setSentQ(q);
-    startTransition(() => router.replace(withFilter(filters, "q", q), { scroll: false }));
+    startTransition(() => {
+      if (isSearchPage) router.replace(searchHref(q), { scroll: false });
+      else router.push(searchHref(q), { scroll: false });
+    });
   }
 
   function onChange(next: string) {
@@ -63,10 +77,13 @@ export function SearchBox({ filters, className }: SearchBoxProps) {
       <label htmlFor="product-search" className="sr-only">
         Search products by name or composition
       </label>
-      <Search
-        className={cn("pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2", isPending ? "text-primary" : "text-muted-foreground")}
-        aria-hidden="true"
-      />
+      <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" aria-hidden="true">
+        {isPending ? (
+          <LoaderCircle className="size-4 animate-spin text-primary motion-reduce:animate-none" />
+        ) : (
+          <Search className="size-4 text-muted-foreground" />
+        )}
+      </span>
       <input
         id="product-search"
         type="search"

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
+import { productsHref } from "@/lib/product-filters";
 
 import { HeroBubbles } from "./hero-bubbles";
 import { HERO_HEADLINE } from "./hero-content";
@@ -132,7 +133,7 @@ export function HeroShowcase({ products, header, background, contactHref }: Hero
                       </p>
                     ) : (
                       <Link
-                        href={`/products?area=${encodeURIComponent(product.areaSlug)}`}
+                        href={productsHref({ area: product.areaSlug })}
                         className="mt-0.5 inline-flex w-fit items-center gap-1 rounded-sm text-xs font-medium tracking-wide text-white/90 uppercase outline-none hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white max-md:text-primary max-md:hover:text-brand-primary-light max-md:focus-visible:ring-ring"
                       >
                         Explore the range
@@ -147,7 +148,7 @@ export function HeroShowcase({ products, header, background, contactHref }: Hero
             {/* Actions: two equal columns on mobile (stacked under 360px), inline on desktop */}
             <div className="relative z-10 order-5 grid grid-cols-2 gap-3 px-5 max-[339px]:grid-cols-1 md:max-w-[440px] md:px-10 lg:mt-5 lg:flex lg:max-w-none lg:px-0">
               <Link
-                href={`/products?area=${encodeURIComponent(product.areaSlug)}`}
+                href={productsHref({ area: product.areaSlug })}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[15px] font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-brand-primary-light focus-visible:ring-2 focus-visible:ring-white lg:h-11 lg:w-auto lg:px-5 lg:text-sm"
               >
                 {/* One centred group; shorter label on very narrow screens */}

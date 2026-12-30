@@ -6,6 +6,7 @@ import { SocialIcon } from "@/components/icons/social-icon";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { FALLBACK_DISCLAIMER } from "@/lib/disclaimer";
 import { FALLBACK_ADDRESS, REGISTRAR } from "@/lib/company";
+import { productsHref } from "@/lib/product-filters";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/seo";
 import { generalEnquiryMessage, getWhatsAppLink, WHATSAPP_LINK_PROPS } from "@/lib/whatsapp";
@@ -152,7 +153,7 @@ export async function SiteFooter({ settings }: { settings: SiteSettings }) {
               <ul className="space-y-2.5">
                 {areas.map((area) => (
                   <li key={area.slug}>
-                    <Link href={`/products?area=${encodeURIComponent(area.slug)}`} className={LINK_CLASS}>
+                    <Link href={productsHref({ area: area.slug })} className={LINK_CLASS}>
                       {area.title}
                     </Link>
                   </li>
