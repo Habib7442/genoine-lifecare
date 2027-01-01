@@ -36,7 +36,7 @@ export const PRODUCTS = [
     storage: COOL_DRY,
   },
   {
-    slug: "zimnex-ds", name: "Zimnex-DS", area: "anti-infectives", category: DRY, form: SUSP, pack: "30 ml",
+    slug: "zimnex-ds", name: "Zimnex-DS", area: "anti-infectives", category: DRY, form: SUSP, pack: "30 ml", photo: true,
     composition: "Cefixime 100 mg", strength: "100 mg",
     shortDescription: "Dry syrup containing cefixime, a cephalosporin antibiotic.",
     indications: ["Respiratory tract infections", "Urinary tract infections", "Middle ear infection (otitis media)", "Sinusitis"],
@@ -142,7 +142,7 @@ export const PRODUCTS = [
     storage: COOL_DRY,
   },
   {
-    slug: "farochem-50", name: "Farochem-50", area: "anti-infectives", category: DRY, form: SUSP, pack: "30 ml",
+    slug: "farochem-50", name: "Farochem-50", area: "anti-infectives", category: DRY, form: SUSP, pack: "30 ml", photo: true,
     composition: "Faropenem Sodium 50 mg per 5 ml", strength: "50 mg per 5 ml",
     shortDescription: "Dry syrup containing faropenem, an antibiotic taken by mouth.",
     indications: ["Respiratory tract infections", "Urinary tract infections", "Skin and soft tissue infections"],

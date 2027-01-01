@@ -111,7 +111,7 @@ export const PRODUCTS = [
     composition: "Rabeprazole Sodium 20 mg (enteric coated) + Itopride Hydrochloride 150 mg (SR)",
   },
   {
-    slug: "senzyme", name: "Senzyme", area: "gastro", form: C, pack: "10x10",
+    slug: "senzyme", name: "Senzyme", area: "gastro", form: C, pack: "10x10", photo: true,
     composition: "Alpha-Galactosidase + Lipase + Alpha-Amylase + Protease + Lactase",
     shortDescription:
       "A combination of digestive enzymes that help break down carbohydrates, fats, starch, proteins and lactose.",
@@ -145,7 +145,7 @@ export const PRODUCTS = [
     composition: "Oxaceprol 200 mg", strength: "200 mg",
   },
   {
-    slug: "eyrica-300", name: "Eyrica-300", area: "pain-ortho", form: C,
+    slug: "eyrica-300", name: "Eyrica-300", area: "pain-ortho", form: C, photo: true,
     composition: "Pregabalin 300 mg", strength: "300 mg",
   },
   {
@@ -300,7 +300,7 @@ export const PRODUCTS = [
     ],
   },
   {
-    slug: "folichem-d", name: "Folichem-D", area: "gynae", form: S, pack: "10x1x10",
+    slug: "folichem-d", name: "Folichem-D", area: "gynae", form: S, pack: "10x1x10", photo: true,
     composition: "Docosahexaenoic Acid (DHA) + Folic Acid + Vitamin B12",
     shortDescription: "A nutritional supplement with DHA, folic acid and vitamin B12.",
     indications: ["Nutritional supplementation in pregnancy", "Folic acid and vitamin B12 deficiency"],
@@ -316,7 +316,7 @@ export const PRODUCTS = [
     composition: "Silodosin 8 mg + Dutasteride 0.5 mg",
   },
   {
-    slug: "dutechem", name: "Dutechem", area: "urology", form: S, pack: "3x30",
+    slug: "dutechem", name: "Dutechem", area: "urology", form: S, pack: "3x30", photo: true,
     composition: "Dutasteride IP",
     shortDescription: "Contains dutasteride, which reduces the size of an enlarged prostate by lowering dihydrotestosterone (DHT).",
     indications: ["Benign prostatic hyperplasia (enlarged prostate) and related urinary symptoms"],
@@ -354,7 +354,7 @@ export const PRODUCTS = [
     storage: COOL_DRY,
   },
   {
-    slug: "dxcy-kuff", name: "Dxcy-Kuff", area: "respiratory", form: S, pack: "10x10",
+    slug: "dxcy-kuff", name: "Dxcy-Kuff", area: "respiratory", form: S, pack: "10x10", photo: true,
     composition: "Dextromethorphan Hydrobromide + Phenylephrine Hydrochloride + Chlorpheniramine Maleate",
     shortDescription: "Combines a cough suppressant, a decongestant and an antihistamine.",
     indications: ["Dry cough", "Nasal congestion", "Runny nose and sneezing", "Cold and allergy symptoms"],
@@ -368,7 +368,7 @@ export const PRODUCTS = [
     storage: COOL_DRY,
   },
   {
-    slug: "vapochem-ease", name: "Vapochem-Ease", area: "respiratory", form: S, pack: "10x10",
+    slug: "vapochem-ease", name: "Vapochem-Ease", area: "respiratory", form: S, pack: "10x10", photo: true,
     composition: "Menthol + Terpineol Oil + Chlorothymol + Camphor + Eucalyptus Oil",
     // The source is contradictory here: it says to swallow the capsule, though these ingredients are
     // normally inhaled. No route is stated until SwisscheM confirms it from the pack.
@@ -392,7 +392,7 @@ export const PRODUCTS = [
     storage: COOL_DRY,
   },
   {
-    slug: "eviochem", name: "Eviochem", area: "nutraceuticals", form: S, pack: "10x10",
+    slug: "eviochem", name: "Eviochem", area: "nutraceuticals", form: S, pack: "10x10", photo: true,
     composition: "Vitamin E 400 mg", strength: "400 mg",
   },
   {
