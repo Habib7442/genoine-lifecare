@@ -15,6 +15,7 @@ import { createClient } from "@sanity/client";
 import * as capsules from "./data/swisschem-capsules.mjs";
 import * as drySyrups from "./data/swisschem-dry-syrups.mjs";
 import * as syrups from "./data/swisschem-syrups.mjs";
+import * as tablets1 from "./data/swisschem-tablets-1.mjs";
 
 process.loadEnvFile(".env.local");
 
@@ -26,7 +27,7 @@ if (!projectId || !dataset || !token) {
 }
 
 // Add new ranges at the end: a product's position sets its `order` in Studio.
-const RANGES = [capsules, drySyrups, syrups];
+const RANGES = [capsules, drySyrups, syrups, tablets1];
 const { MARKETED_BY } = capsules;
 const NEW_AREAS = RANGES.flatMap((range) => range.NEW_AREAS ?? []);
 const NEW_CATEGORIES = RANGES.flatMap((range) => range.NEW_CATEGORIES ?? []);
@@ -94,7 +95,7 @@ async function uploadPhoto(product) {
   const file = imagePath(product);
   const asset = await client.assets.upload("image", createReadStream(file), { filename: path.basename(file) });
   const kind = { Softgel: "softgel capsules", Capsule: "capsules", Tablet: "tablets", "Sachet/Powder": "sachets", Syrup: "syrup", Suspension: "oral suspension", Drops: "oral drops" }[product.form];
-  const name = product.name.replace(/ (Sachet|Dry Syrup|Syrup|Suspension)$/, "");
+  const name = product.name.replace(/ (Sachet|Dry Syrup|Syrup|Suspension|Tablet)$/, "");
   return [{ _key: "pack", _type: "image", asset: ref(asset._id), alt: `${name} ${kind} pack` }];
 }
 
