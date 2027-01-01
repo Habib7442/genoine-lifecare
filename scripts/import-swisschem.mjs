@@ -16,6 +16,7 @@ import * as capsules from "./data/swisschem-capsules.mjs";
 import * as drySyrups from "./data/swisschem-dry-syrups.mjs";
 import * as syrups from "./data/swisschem-syrups.mjs";
 import * as tablets1 from "./data/swisschem-tablets-1.mjs";
+import * as tablets2 from "./data/swisschem-tablets-2.mjs";
 
 process.loadEnvFile(".env.local");
 
@@ -27,7 +28,7 @@ if (!projectId || !dataset || !token) {
 }
 
 // Add new ranges at the end: a product's position sets its `order` in Studio.
-const RANGES = [capsules, drySyrups, syrups, tablets1];
+const RANGES = [capsules, drySyrups, syrups, tablets1, tablets2];
 const { MARKETED_BY } = capsules;
 const NEW_AREAS = RANGES.flatMap((range) => range.NEW_AREAS ?? []);
 const NEW_CATEGORIES = RANGES.flatMap((range) => range.NEW_CATEGORIES ?? []);
